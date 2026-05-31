@@ -6,6 +6,7 @@ The project combines two complementary views of the same optical-tweezer system:
 
 - geometric ray tracing through a circular particle, used to show how rays bend at the particle boundary;
 - a normalized Rayleigh-style force model, used to display the gradient force, radiation-pressure force, and their vector sum.
+- a separate real-time blood-sample game, where the mouse controls a Gaussian laser spot and particles accelerate under optical, drag, Brownian, and collision forces.
 
 The goal is educational rather than metrological: the application is designed to show the direction, balance, and qualitative scaling of the main optical forces in a focused-beam tweezer.
 
@@ -27,8 +28,8 @@ The goal is educational rather than metrological: the application is designed to
 Requirements:
 
 - Python 3.10 or newer;
-- NumPy;
-- Matplotlib.
+- NumPy and Matplotlib for the Matplotlib demo;
+- Tkinter for the real-time game. Tkinter is bundled with most standard Python distributions on Windows.
 
 Install dependencies:
 
@@ -42,11 +43,25 @@ Run the demo:
 python optical_tweezer_demo.py
 ```
 
+Run the separate blood-sample game:
+
+```bash
+python optical_tweezer_blood_game.py
+```
+
+In the game, move the mouse over the microscope field to steer the laser axis. The Gaussian beam pulls or pushes particles depending on their refractive-index contrast with the medium. Hold red blood cells near the bright core to score captures.
+
 ## Repository Structure
 
 ```text
 .
 ├── optical_tweezer_demo.py    # Entry point and compatibility exports
+├── optical_tweezer_blood_game.py
+├── blood_tweezer_game         # Separate Tkinter real-time game
+│   ├── __init__.py
+│   ├── app.py                 # Tkinter UI, canvas rendering, sliders, HUD
+│   ├── config.py              # Game and physics tuning constants
+│   └── simulation.py          # Particle model, optical forces, collisions
 └── optical_tweezer
     ├── __init__.py
     ├── app.py                 # Matplotlib UI and scene rendering
@@ -146,6 +161,33 @@ F_total = F_grad + F_rad
 ```
 
 This is the green `F_Σ` arrow in the visualization.
+
+## Real-Time Blood-Sample Game
+
+The file `optical_tweezer_blood_game.py` starts a second, independent application. It does not import the Matplotlib UI or the first app's physics modules. Its code lives in `blood_tweezer_game/`.
+
+The game models a microscope field with:
+
+- erythrocytes, platelets, leukocytes, lipid droplets, and vesicles;
+- individual particle radii, masses, velocities, and refractive indices;
+- a mouse-driven Gaussian laser spot;
+- medium refractive index and beam diameter sliders;
+- laser power and viscosity sliders;
+- optional Brownian motion and force-vector display.
+
+The optical force is qualitative and normalized:
+
+```text
+I(r) = exp(-2r^2 / w^2)
+K = (m^2 - 1) / (m^2 + 2)
+m = n_particle / n_medium
+
+F_grad ∝ R^3 * K * grad(I)
+F_rad  ∝ R^6 * K^2 * I * y_hat
+F_sum  = F_grad + F_rad
+```
+
+The real-time integrator then adds viscous drag, optional Brownian jitter, soft particle-particle collisions, and wall collisions. The result is an educational game-style simulation: particles visibly accelerate toward the beam core when `n_particle > n_medium`, drift differently when contrast changes, and can be captured by holding them in the high-intensity region.
 
 ## Horizontal and Vertical Force Components
 
