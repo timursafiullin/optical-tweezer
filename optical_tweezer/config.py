@@ -22,7 +22,6 @@ class SimulationConfig:
     physical_wavelength: float = 0.65
     gradient_force_gain: float = 1.4
     radiation_pressure_force_gain: float = 8.0
-    force_arrow_reference: float = 0.35
     ray_count: int = 7
     ray_span_fraction: float = 0.84
     initial_direction: np.ndarray = field(

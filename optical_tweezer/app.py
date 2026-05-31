@@ -620,7 +620,7 @@ class OpticalTweezerApp:
             self._draw_force_component_arrow(
                 center=center,
                 force_vector=vector,
-                force_reference=self.config.force_arrow_reference,
+                max_magnitude=max_magnitude,
                 radius=radius,
                 color=color,
                 label=label,
@@ -656,7 +656,7 @@ class OpticalTweezerApp:
         self,
         center,
         force_vector,
-        force_reference,
+        max_magnitude,
         radius,
         color,
         label,
@@ -665,12 +665,11 @@ class OpticalTweezerApp:
         linewidth,
     ):
         magnitude = float(np.linalg.norm(force_vector))
-        if magnitude < 1.0e-7:
+        if magnitude < max_magnitude * 0.025:
             return
 
         direction = force_vector / magnitude
-        scaled_length = 0.82 * magnitude / max(force_reference, 1.0e-10)
-        arrow_length = radius * min(0.82, max(0.08, scaled_length))
+        arrow_length = radius * max(0.14, 0.82 * magnitude / max_magnitude)
         visible_vector = direction * arrow_length
         arrow_end = center + visible_vector
 
