@@ -9,6 +9,8 @@ The project combines two complementary views of the same optical-tweezer system:
 
 The goal is educational rather than metrological: the application is designed to show the direction, balance, and qualitative scaling of the main optical forces in a focused-beam tweezer.
 
+![Optical Tweezer 2D Demo window](example.png)
+
 ## Features
 
 - Interactive Matplotlib GUI with sliders for particle position, beam width, particle radius, refractive indices, lens position, lens width, and focal distance.
@@ -17,9 +19,9 @@ The goal is educational rather than metrological: the application is designed to
 - Ray tracing through a circular dielectric particle using Snell's law.
 - Total internal reflection markers.
 - Separate force arrows for:
-  - gradient force, `F_grad`;
-  - radiation-pressure force, displayed as `F_рас`;
-  - total force, `F_Σ`.
+  - gradient force, $F_{\mathrm{grad}}$;
+  - radiation-pressure force, displayed as $F_{\mathrm{рас}}$;
+  - total force, $F_{\Sigma}$.
 - Numeric force readout in normalized units.
 
 ## Quick Start
@@ -75,41 +77,41 @@ Optical tweezers are used for:
 
 ### Gradient Force
 
-The gradient force appears because a polarizable particle in a non-uniform optical field is pulled toward higher intensity. For a dielectric particle with `n_particle > n_medium`, this force points approximately toward the beam focus or the beam axis.
+The gradient force appears because a polarizable particle in a non-uniform optical field is pulled toward higher intensity. For a dielectric particle with $n_{\mathrm{particle}} > n_{\mathrm{medium}}$, this force points approximately toward the beam focus or the beam axis.
 
 In the Rayleigh limit, where the particle radius is much smaller than the wavelength, the induced dipole approximation gives:
 
-```text
-F_grad ∝ alpha * grad(|E|^2)
-```
+$$
+F_{\mathrm{grad}} \propto \alpha\,\nabla \lvert E \rvert^2
+$$
 
 Since optical intensity is proportional to the squared electric-field amplitude,
 
-```text
-I ∝ |E|^2
-```
+$$
+I \propto \lvert E \rvert^2
+$$
 
 the model can be written qualitatively as:
 
-```text
-F_grad ∝ alpha * grad(I)
-```
+$$
+F_{\mathrm{grad}} \propto \alpha\,\nabla I
+$$
 
 For a small dielectric sphere, the polarizability scales as:
 
-```text
-alpha ∝ R^3 * (m^2 - 1) / (m^2 + 2)
-m = n_particle / n_medium
-```
+$$
+\alpha \propto R^3 \frac{m^2 - 1}{m^2 + 2},
+\qquad m = \frac{n_{\mathrm{particle}}}{n_{\mathrm{medium}}}
+$$
 
 The implementation therefore uses the normalized form:
 
-```text
-F_grad = C_grad * n_medium * R^3 * K * grad(I)
-K = (m^2 - 1) / (m^2 + 2)
-```
+$$
+F_{\mathrm{grad}} = C_{\mathrm{grad}} n_{\mathrm{medium}} R^3 K\,\nabla I,
+\qquad K = \frac{m^2 - 1}{m^2 + 2}
+$$
 
-where `C_grad` is a visualization gain.
+where $C_{\mathrm{grad}}$ is a visualization gain.
 
 ### Radiation-Pressure Force
 
@@ -117,39 +119,39 @@ The radiation-pressure force is the forward push from the optical momentum flux.
 
 In the Rayleigh regime, the scattering contribution scales strongly with particle size and refractive-index contrast:
 
-```text
-F_rad ∝ I * sigma_scat * k_hat
-sigma_scat ∝ R^6 * K^2
-K = (m^2 - 1) / (m^2 + 2)
-```
+$$
+F_{\mathrm{rad}} \propto I\,\sigma_{\mathrm{scat}}\,\hat{k},
+\qquad \sigma_{\mathrm{scat}} \propto R^6 K^2,
+\qquad K = \frac{m^2 - 1}{m^2 + 2}
+$$
 
 The implementation uses:
 
-```text
-F_rad = C_rad * n_medium * R^6 * K^2 * I * k_hat
-```
+$$
+F_{\mathrm{rad}} = C_{\mathrm{rad}} n_{\mathrm{medium}} R^6 K^2 I\,\hat{k}
+$$
 
 where:
 
-- `C_rad` is a visualization gain;
-- `I` is the local normalized intensity;
-- `k_hat` is the local propagation direction, currently downward in the plotted coordinate system.
+- $C_{\mathrm{rad}}$ is a visualization gain;
+- $I$ is the local normalized intensity;
+- $\hat{k}$ is the local propagation direction, currently downward in the plotted coordinate system.
 
-In the UI this component is displayed as `F_рас`.
+In the UI this component is displayed as $F_{\mathrm{рас}}$.
 
 ### Total Optical Force
 
 The displayed total force is:
 
-```text
-F_total = F_grad + F_rad
-```
+$$
+F_{\mathrm{total}} = F_{\mathrm{grad}} + F_{\mathrm{rad}}
+$$
 
-This is the green `F_Σ` arrow in the visualization.
+This is the green $F_{\Sigma}$ arrow in the visualization.
 
 ## Horizontal and Vertical Force Components
 
-The horizontal component mainly comes from the transverse intensity gradient. If the particle is shifted sideways from the beam axis, the intensity is different across the particle. For `n_particle > n_medium`, the gradient force tends to pull the particle back toward the optical axis.
+The horizontal component mainly comes from the transverse intensity gradient. If the particle is shifted sideways from the beam axis, the intensity is different across the particle. For $n_{\mathrm{particle}} > n_{\mathrm{medium}}$, the gradient force tends to pull the particle back toward the optical axis.
 
 The vertical component is the competition between:
 
@@ -160,9 +162,9 @@ In a stable single-beam tweezer, the beam must be focused strongly enough for th
 
 In real experiments, vertical force balance may also include gravity and buoyancy:
 
-```text
-F_g,eff = (rho_particle - rho_medium) * V * g
-```
+$$
+F_{g,\mathrm{eff}} = (\rho_{\mathrm{particle}} - \rho_{\mathrm{medium}}) V g
+$$
 
 Those terms are not included in the current code.
 
@@ -170,30 +172,33 @@ Those terms are not included in the current code.
 
 Without the lens, the code supports two transverse profiles:
 
-```text
-Uniform beam:   I = 1
-Gaussian beam:  I(x) = exp(-2x^2 / d^2)
-```
+$$
+\text{Uniform beam:}\quad I = 1
+$$
+
+$$
+\text{Gaussian beam:}\quad I(x) = \exp\left(-\frac{2x^2}{d^2}\right)
+$$
 
 For the focused mode, the code uses a simplified Gaussian-focus model around the focal point. The waist is estimated from an effective numerical aperture:
 
-```text
-NA_eff = aperture / sqrt(aperture^2 + focal_distance^2)
-```
+$$
+\mathrm{NA}_{\mathrm{eff}} = \frac{\mathrm{aperture}}{\sqrt{\mathrm{aperture}^2 + \mathrm{focal\_distance}^2}}
+$$
 
 and the beam waist is estimated as:
 
-```text
-w0 ≈ wavelength / (pi * NA_eff)
-```
+$$
+w_0 \approx \frac{\lambda}{\pi\,\mathrm{NA}_{\mathrm{eff}}}
+$$
 
 The local intensity is then approximated by the paraxial Gaussian-beam form:
 
-```text
-I(x, z) = 1 / q * exp(-2x^2 / (w0^2 q))
-q = 1 + (z / z_R)^2
-z_R = pi * w0^2 / wavelength
-```
+$$
+I(x, z) = \frac{1}{q}\exp\left(-\frac{2x^2}{w_0^2 q}\right),
+\qquad q = 1 + \left(\frac{z}{z_R}\right)^2,
+\qquad z_R = \frac{\pi w_0^2}{\lambda}
+$$
 
 The gradient force is computed from the spatial gradient of this normalized intensity.
 
@@ -230,14 +235,14 @@ The force values are normalized. They should be interpreted as relative visualiz
 
 ## Interpreting the Sliders
 
-- `x0`: horizontal particle displacement.
-- `d`: beam half-width parameter.
-- `R`: particle radius.
-- `n_ч`: particle refractive index.
-- `n_ср`: surrounding medium refractive index.
-- `L до линзы`: distance from particle plane to lens.
-- `w линзы`: lens half-width.
-- `f фокус`: focal distance.
+- $x_0$: horizontal particle displacement.
+- $d$: beam half-width parameter.
+- $R$: particle radius.
+- $n_{\mathrm{ч}}$: particle refractive index.
+- $n_{\mathrm{ср}}$: surrounding medium refractive index.
+- $L_{\mathrm{до\ линзы}}$: distance from particle plane to lens.
+- $w_{\mathrm{линзы}}$: lens half-width.
+- $f_{\mathrm{фокус}}$: focal distance.
 
 The checkboxes enable:
 
@@ -246,17 +251,17 @@ The checkboxes enable:
 
 ## Notes on Refractive-Index Contrast
 
-The gradient force does not scale with the raw difference `n_particle - n_medium`. In this model it scales with:
+The gradient force does not scale with the raw difference $n_{\mathrm{particle}} - n_{\mathrm{medium}}$. In this model it scales with:
 
-```text
-n_medium * (m^2 - 1) / (m^2 + 2)
-m = n_particle / n_medium
-```
+$$
+n_{\mathrm{medium}} \frac{m^2 - 1}{m^2 + 2},
+\qquad m = \frac{n_{\mathrm{particle}}}{n_{\mathrm{medium}}}
+$$
 
 The radiation-pressure force scales with the square of the contrast factor:
 
-```text
-n_medium * ((m^2 - 1) / (m^2 + 2))^2
-```
+$$
+n_{\mathrm{medium}} \left(\frac{m^2 - 1}{m^2 + 2}\right)^2
+$$
 
 Therefore radiation pressure can grow faster than the gradient component as refractive-index contrast increases.
